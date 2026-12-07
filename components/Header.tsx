@@ -1,6 +1,15 @@
+import { signOut } from '@/auth';
+import { hasBishopricAccess } from '@/lib/bishopric-access';
 import NavLinks from './NavLinks';
 
-export default function Header() {
+async function logout() {
+  'use server';
+  await signOut({ redirectTo: '/' });
+}
+
+export default async function Header() {
+  const canManageMeetings = await hasBishopricAccess();
+
   return (
     <header className="site-header border-b border-[var(--border)] bg-[var(--card)]">
       <div className="flex w-full flex-col gap-4 px-8 py-5 md:flex-row md:items-center md:justify-between">
@@ -18,7 +27,18 @@ export default function Header() {
           </p>
         </div>
 
-        <NavLinks />
+        <NavLinks
+          signOutControl={canManageMeetings && (
+            <form action={logout}>
+              <button
+                type="submit"
+                className="rounded-md px-3 py-2 text-sm font-medium text-[var(--foreground)] transition hover:bg-[var(--primary-light)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+              >
+                Cerrar sesión
+              </button>
+            </form>
+          )}
+        />
       </div>
     </header>
   );

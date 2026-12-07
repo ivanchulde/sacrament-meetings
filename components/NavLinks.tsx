@@ -1,21 +1,24 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-const links = [
+const publicLinks = [
   { href: '/', label: 'Inicio' },
   { href: '/meetings', label: 'Reuniones' },
   { href: '/meetings/current', label: 'Reunión actual' },
-  { href: '/login', label: 'Acceso del obispado' },
 ];
 
-export default function NavLinks() {
+export default function NavLinks({ signOutControl }: { signOutControl: ReactNode }) {
   const pathname = usePathname();
+  const links = signOutControl
+    ? publicLinks
+    : [...publicLinks, { href: '/login', label: 'Acceso del obispado' }];
 
   return (
     <nav aria-label="Navegación principal">
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex flex-wrap items-center gap-2">
         {links.map((link) => {
           // Only the longest matching link is the current page, so a detail
           // route does not mark both "Reuniones" and "Reunión actual".
@@ -45,6 +48,7 @@ export default function NavLinks() {
             </li>
           );
         })}
+        {signOutControl && <li className="print:hidden">{signOutControl}</li>}
       </ul>
     </nav>
   );
