@@ -17,8 +17,7 @@ export default function AdminLayout({
         </h1>
 
         <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
-          Herramientas para los líderes del barrio. La autenticación se agregará
-          en la Week 05.
+          Herramientas para los líderes del barrio.
         </p>
 
         <Link

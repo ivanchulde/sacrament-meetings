@@ -1,10 +1,24 @@
 import { Suspense } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { connection } from 'next/server';
+import { signOut } from '@/auth';
 import MeetingCard from '@/components/MeetingCard';
 import MeetingSearch from '@/components/MeetingSearch';
 import Pagination from '@/components/Pagination';
+import { hasBishopricAccess } from '@/lib/bishopric-access';
 import { getMeetings, getMeetingsTotalPages } from '@/lib/meetings-db';
+
+export const metadata: Metadata = {
+  title: 'Reuniones sacramentales | Barrio Pradera',
+  description:
+    'Consulta los programas de las reuniones sacramentales del Barrio Pradera en Ambato, Ecuador.',
+  openGraph: {
+    images: [
+      { url: '/barrio-pradera.jpg', alt: 'Edificio del Barrio Pradera en Ambato, Ecuador' },
+    ],
+  },
+};
 
 interface MeetingsPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -20,6 +34,7 @@ export default async function MeetingsPage({
 }: MeetingsPageProps) {
   await connection();
 
+  const canManageMeetings = await hasBishopricAccess();
   const params = await searchParams;
   const query = firstValue(params.query);
 
@@ -32,14 +47,29 @@ export default async function MeetingsPage({
 
   return (
     <div>
-      <div className="mb-6 flex justify-end print:hidden">
-        <Link
-          href="/meetings/new"
-          className="rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-        >
-          + Nueva reunión
-        </Link>
-      </div>
+      {canManageMeetings && (
+        <div className="mb-6 flex flex-wrap justify-end gap-2 print:hidden">
+          <Link
+            href="/meetings/new"
+            className="rounded-lg bg-[var(--primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--primary-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+          >
+            + Nueva reunión
+          </Link>
+          <form
+            action={async () => {
+              'use server';
+              await signOut({ redirectTo: '/' });
+            }}
+          >
+            <button
+              type="submit"
+              className="rounded-lg border border-[var(--border)] px-4 py-2.5 text-sm font-semibold hover:bg-[var(--primary-light)]"
+            >
+              Cerrar sesión
+            </button>
+          </form>
+        </div>
+      )}
 
       <Suspense
         fallback={
@@ -54,7 +84,7 @@ export default async function MeetingsPage({
           <MeetingCard
             key={meeting.id}
             meeting={meeting}
-            showAdminActions
+            showAdminActions={canManageMeetings}
           />
         ))}
       </div>

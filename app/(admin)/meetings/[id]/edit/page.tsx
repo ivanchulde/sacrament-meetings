@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import MeetingForm from '@/components/MeetingForm';
 import { updateMeeting } from '@/lib/actions';
+import { requireBishopric } from '@/lib/bishopric-access';
 import { getMeetingById } from '@/lib/meetings-db';
 
 interface EditMeetingPageProps {
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 export default async function EditMeetingPage({
   params,
 }: EditMeetingPageProps) {
+  await requireBishopric();
   const { id } = await params;
 
   if (!/^\d+$/.test(id) || !Number.isSafeInteger(Number(id)) || Number(id) <= 0) {

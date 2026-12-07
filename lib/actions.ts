@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import { requireBishopric } from './bishopric-access';
 import {
   addMeeting,
   deleteMeeting as deleteMeetingRecord,
@@ -233,6 +234,7 @@ export async function createMeeting(
   _prevState: State,
   formData: FormData,
 ): Promise<State> {
+  await requireBishopric();
   const parsed = MeetingFormSchema.safeParse(formDataToValues(formData));
 
   if (!parsed.success) {
@@ -261,6 +263,7 @@ export async function updateMeeting(
   _prevState: State,
   formData: FormData,
 ): Promise<State> {
+  await requireBishopric();
   if (!isValidId(id)) {
     throw new Error('ID de reunión inválido.');
   }
@@ -292,6 +295,7 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
+  await requireBishopric();
   if (!isValidId(id)) {
     throw new Error('ID de reunión inválido.');
   }

@@ -7,6 +7,7 @@ const links = [
   { href: '/', label: 'Inicio' },
   { href: '/meetings', label: 'Reuniones' },
   { href: '/meetings/current', label: 'Reunión actual' },
+  { href: '/login', label: 'Acceso del obispado' },
 ];
 
 export default function NavLinks() {
